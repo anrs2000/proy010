@@ -29,9 +29,9 @@ public class ArbolController {
 
 
     @GetMapping("/{id}")
-    public Optional<Arbol> get(@PathVariable Long id){
+    public Arbol get(@PathVariable Long id){
        
-       Optional<Arbol> arbol = arbolService.get(id);
+       Arbol arbol = arbolService.get(id);
 
        return arbol;
 
@@ -52,11 +52,9 @@ public class ArbolController {
 
     }
 
-    @PutMapping()
-     public Arbol update(@RequestBody Arbol arbol){
-
-        arbolService.update(arbol);
-
+    @PutMapping("/{id}")
+     public Arbol update(@PathVariable Long id, @RequestBody Arbol arbol){
+        arbolService.update(id, arbol);
         return arbol;
      }
 

@@ -14,45 +14,44 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.cic.curso25.proy009.model.Rama;
-import es.cic.curso25.proy009.service.RamaService;
 
 @RestController
 @RequestMapping("/api/rama")
 public class RamaController {
 
-    @Autowired
-    private RamaService ramaService;
+    // @Autowired
+    // private RamaService ramaService;
 
-    @GetMapping("/{id}")
-    public Optional<Rama> get(@PathVariable Long id) {
+    // @GetMapping("/{id}")
+    // public Optional<Rama> get(@PathVariable Long id) {
 
-        Optional<Rama> rama = ramaService.get(id);
+    //     Optional<Rama> rama = ramaService.get(id);
 
-        return rama;
-    }
+    //     return rama;
+    // }
 
-    @GetMapping()
-    public List<Rama> getAll() {
+    // @GetMapping()
+    // public List<Rama> getAll() {
 
-        return ramaService.get();
-    }
+    //     return ramaService.get();
+    // }
 
-    @PostMapping("{idArbol}")
-    public Rama create(@PathVariable Long idArbol, @RequestBody Rama rama) {
+    // @PostMapping("{idArbol}")
+    // public Rama create(@PathVariable Long idArbol, @RequestBody Rama rama) {
 
-        ramaService.create(idArbol, rama);
+    //     ramaService.createRamaEnArbol(idArbol, rama);
 
-        return rama;
-    }
+    //     return rama;
+    // }
 
-    @PutMapping()
-    public void update(@RequestBody Rama rama) {
+    // @PutMapping()
+    // public void update(@RequestBody Rama rama) {
 
-        ramaService.update(rama);
-    }
+    //     ramaService.update(rama);
+    // }
 
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        ramaService.delete(id);
-    }
+    // @DeleteMapping("/{id}")
+    // public void delete(@PathVariable Long id) {
+    //     ramaService.delete(id);
+    // }
 }

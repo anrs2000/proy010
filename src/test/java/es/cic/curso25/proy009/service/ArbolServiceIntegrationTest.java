@@ -1,16 +1,21 @@
 package es.cic.curso25.proy009.service;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.Optional;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import es.cic.curso25.proy009.exceptiones.NotFoundException;
 import es.cic.curso25.proy009.model.Arbol;
+import es.cic.curso25.proy009.model.Rama;
 import es.cic.curso25.proy009.repository.ArbolRepository;
 
 @SpringBootTest
@@ -22,47 +27,74 @@ public class ArbolServiceIntegrationTest {
     @Autowired
     private ArbolRepository arbolRepository;
 
-    @Test
-    void testCreate() {
-        arbolRepository.deleteAll();
+    Arbol arbol;
+    Arbol arbolCreado;
+    Rama rama;
+    Rama ramaCreada;
 
-        Arbol arbol = new Arbol();
+    @BeforeEach
+    void preparacion(){
+        arbolRepository.deleteAll();
+        arbol = new Arbol();
         arbol.setAltura(12.0);
         arbol.setCaducifolio(false);
 
-        Arbol arbolCreado = arbolService.create(arbol);
+        rama = new Rama();
+        rama.setColorHojas("verde");
+        rama.setFormaHojas("pentágono");
+        rama.setPodrida(false);
 
+        // arbol.addRama(rama);
+
+        arbolCreado = arbolService.create(arbol);
+
+
+        arbolService.createRama(arbolCreado.getId(), ramaCreada);
+
+        ramaCreada = arbolCreado.getRamas().stream()
+        .filter(r->rama.getColorHojas().equals(r.getColorHojas()) && rama.getFormaHojas().equals(r.getFormaHojas()) && rama.isPodrida() == (r.isPodrida()))
+        .findFirst().get();
+
+        // arbolService.createRama(arbolCreado.getId(), ramaCreada.get());
+    }
+
+    @Test
+    void testCreate() {
         assertTrue(arbolCreado.getId() > 0);
-        Optional<Arbol> arbolEnBd = arbolRepository.findById(arbolCreado.getId());
-        assertTrue(arbolEnBd.isPresent());
-        assertEquals(arbolCreado.getAltura(), arbolEnBd.get().getAltura());
+
+        //Comprobamos que al buscar el arbol que hemos guardado en la BD no lanza ninguna execepcion (como una NotFound)
+        assertDoesNotThrow(() -> arbolService.get(arbolCreado.getId()));
+
+        Arbol arbolEnBd = arbolService.get(arbolCreado.getId());        
+        assertEquals(arbol.getAltura(), arbolEnBd.getAltura());
+    }
+
+    @Test
+    void testCreateRama(){
+        // arbolService.createRama(arbolCreado.getId(), ramaCreada);
+        assertTrue(ramaCreada.getId() > 0);
+        //Comprobamos que al buscar la rama que hemos guardado en la BD no lanza ninguna execepcion (como una NotFound)
+        assertDoesNotThrow(() -> arbolService.getRama(arbolCreado.getId(), ramaCreada.getId()));
     }
 
     @Test
     void testGet() {
-        arbolRepository.deleteAll();
+        Arbol arbolObtenido = arbolService.get(arbolCreado.getId());
 
-        Arbol arbol = new Arbol();
-        arbol.setAltura(15.0);
-        arbol.setCaducifolio(true);
-        Arbol arbolCreado = arbolService.create(arbol);
+        assertEquals(arbolCreado.getId(), arbolObtenido.getId());
+        assertEquals(arbolCreado.getAltura(), arbolObtenido.getAltura());
+    }
 
-        Optional<Arbol> arbolObtenido = arbolService.get(arbolCreado.getId());
-
-        assertTrue(arbolObtenido.isPresent());
-        assertEquals(arbolCreado.getId(), arbolObtenido.get().getId());
-        assertEquals(arbolCreado.getAltura(), arbolObtenido.get().getAltura());
+    @Test
+    void testGetRama(){
+        Rama ramaEncontrada = arbolService.getRama(arbolCreado.getId(), ramaCreada.getId());
+        assertEquals(ramaEncontrada.getColorHojas(), ramaCreada.getColorHojas());
+        assertEquals(ramaEncontrada.getFormaHojas(), ramaCreada.getFormaHojas());
+        assertEquals(ramaEncontrada.isPodrida(), ramaCreada.isPodrida());
     }
 
     @Test
     void testGetAll() {
-        arbolRepository.deleteAll();
-
-        Arbol arbol1 = new Arbol();
-        arbol1.setAltura(10.0);
-        arbol1.setCaducifolio(true);
-        arbolService.create(arbol1);
-
         Arbol arbol2 = new Arbol();
         arbol2.setAltura(20.0);
         arbol2.setCaducifolio(false);
@@ -71,41 +103,34 @@ public class ArbolServiceIntegrationTest {
         List<Arbol> arboles = arbolService.getAll();
 
         assertEquals(2, arboles.size());
-        assertTrue(arboles.stream().anyMatch(a -> a.getAltura() == 10.0));
+        assertTrue(arboles.stream().anyMatch(a -> a.getAltura() == 12.0));
         assertTrue(arboles.stream().anyMatch(a -> a.getAltura() == 20.0));
     }
 
     @Test
     void testUpdate() {
-        arbolRepository.deleteAll();
-
-        Arbol arbol = new Arbol();
-        arbol.setAltura(10.0);
-        arbol.setCaducifolio(true);
-        Arbol arbolCreado = arbolService.create(arbol);
-
         arbolCreado.setAltura(25.0);
-        arbolService.update(arbolCreado);
+        arbolService.update(arbolCreado.getId(), arbolCreado);
 
-        Optional<Arbol> arbolActualizado = arbolService.get(arbolCreado.getId());
+        Arbol arbolActualizado = arbolService.get(arbolCreado.getId());
 
-        assertTrue(arbolActualizado.isPresent());
-        assertEquals(25.0, arbolActualizado.get().getAltura());
+        assertEquals(25.0, arbolActualizado.getAltura());
+    }
+
+    @Test
+    void testUpdateRama(){
+
     }
 
     @Test
     void testDelete() {
-        arbolRepository.deleteAll();
+        Long idArbol = arbolCreado.getId();
+        arbolService.delete(idArbol);
+        assertThrows(NotFoundException.class, ()->arbolService.get(idArbol));
+    }
 
-        Arbol arbol = new Arbol();
-        arbol.setAltura(10.0);
-        arbol.setCaducifolio(true);
-        Arbol arbolCreado = arbolService.create(arbol);
+    @Test
+    void testDeleteRama(){
 
-        arbolService.delete(arbolCreado.getId());
-
-        Optional<Arbol> arbolBorrado = arbolService.get(arbolCreado.getId());
-
-        assertFalse(arbolBorrado.isPresent());
     }
 }

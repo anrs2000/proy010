@@ -1,6 +1,7 @@
 package es.cic.curso25.proy009.model;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -25,11 +26,23 @@ public class Arbol {
 
     private double altura;
 
-    @OneToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE,CascadeType.ALL }, mappedBy = "arbol")
+    @OneToMany(cascade = {CascadeType.ALL }, mappedBy = "arbol")
     @JsonIgnore
     private List<Rama> ramas = new ArrayList<>();
 
     private boolean caducifolio;
+
+    //Método para agregar una relación bidireccionalmente en el momento de crear una rama en un arbol
+    public void addRama(Rama rama) {
+        ramas.add(rama);
+        rama.setArbol(this);
+    }
+
+    //Método para eliminar la relación bidireccionalmente en el momento de eliminar una rama de un árbol (y, por el orphanremove, la rama huérfana desaparecerá de la BD)
+    public void removeRama(Rama rama) {
+        ramas.remove(rama);
+        rama.setArbol(null);
+    }
 
     public Long getId() {
         return id;
@@ -59,8 +72,22 @@ public class Arbol {
         return ramas;
     }
 
+    //Actualización del listado de ramas, incluyendo las referencias de árbol a rama y de rama a árbol
     public void setRamas(List<Rama> ramas) {
-        this.ramas = ramas;
+        //Quitamos las referencias actuales
+        Iterator<Rama> iterator = this.ramas.iterator();
+        while(iterator.hasNext()){
+            Rama rama = iterator.next();
+            rama.setArbol(null); //Quitamos la referencia al padre del hijo
+            iterator.remove(); //Y la referencia al hijo del padre
+        }
+
+        //Agregamos las nuevas relaciones bidireccionalmente, utilizando el método add
+        if(ramas != null){
+            for(Rama rama : ramas){
+                addRama(rama);
+            }
+        }
     }
 
     public boolean isCaducifolio() {
