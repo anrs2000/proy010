@@ -2,7 +2,6 @@ package es.cic.curso25.proy009.service;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
@@ -48,9 +47,10 @@ public class ArbolServiceIntegrationTest {
 
         arbolCreado = arbolService.create(arbol);
 
+        //Actualizamos el árbo, de forma que lo guardamos incluyendo la rama que le acabamos de agregar
+        arbolCreado = arbolService.createRama(arbolCreado.getId(), rama);
 
-        arbolService.createRama(arbolCreado.getId(), ramaCreada);
-
+        ramaCreada = new Rama();
         ramaCreada = arbolCreado.getRamas().stream()
         .filter(r->rama.getColorHojas().equals(r.getColorHojas()) && rama.getFormaHojas().equals(r.getFormaHojas()) && rama.isPodrida() == (r.isPodrida()))
         .findFirst().get();

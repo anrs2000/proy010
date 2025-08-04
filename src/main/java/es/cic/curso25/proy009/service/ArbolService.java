@@ -79,7 +79,13 @@ public class ArbolService {
 
         arbol.addRama(rama);
 
-        return arbol;
+        // Guardamos el arbol actualizado en la BD
+        Arbol arbolGuardado = arbolRepository.save(arbol);
+
+        // Inicializar colección ramas para evitar LazyInitializationException
+        arbolGuardado.getRamas().size();
+
+        return arbolGuardado;
     }
 
     public Arbol update(Long id, Arbol nuevoArbol) {
