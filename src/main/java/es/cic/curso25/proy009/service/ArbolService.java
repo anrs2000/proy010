@@ -90,12 +90,16 @@ public class ArbolService {
 
     public Arbol update(Long id, Arbol nuevoArbol) {
         LOGGER.info(String.format("Actualizando el árbol con id %d", id));
-        // Comprobamos que el arbol existiera previamente en la BD (si no, lanzará una excepción)
-        this.get(id);
+        // Comprobamos que el arbol existiera previamente en la BD (si no, lanzará una
+        // excepción)
+        Arbol arbolExistente = this.get(id);
 
-        // Si existe:
-        nuevoArbol.setId(id); //Damos al nuevo arbol el id del antiguo
-        return arbolRepository.save(nuevoArbol); //Actualizamos con las características del nuevo
+        // Si existe, actualizamos las características:
+        arbolExistente.setAltura(nuevoArbol.getAltura());
+        arbolExistente.setCaducifolio(nuevoArbol.isCaducifolio());
+        arbolExistente.setRamas(nuevoArbol.getRamas());
+
+        return arbolRepository.save(arbolExistente);
     }
 
     public Rama updateRama(Long idRama, Long idArbol, Rama ramaActualizada) {

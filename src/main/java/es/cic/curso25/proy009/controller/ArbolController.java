@@ -67,8 +67,7 @@ public class ArbolController {
     @PutMapping("/{id}")
     public Arbol update(@PathVariable Long id, @RequestBody Arbol arbol) {
         LOGGER.info(String.format("Actualizando el arbol %d con la ruta / api/arbol/%d", id, id));
-        arbolService.update(id, arbol);
-        return arbol;
+        return arbolService.update(id, arbol);
     }
 
     @PutMapping("/{idArbol}/{idRama}")
