@@ -1,5 +1,7 @@
 package es.cic.curso25.proy009.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -24,6 +26,7 @@ public class Rama {
     private boolean podrida;
 
     @ManyToOne (optional = false)
+    @JsonBackReference
     private Arbol arbol;
 
     public Long getId() {

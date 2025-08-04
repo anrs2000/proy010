@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import es.cic.curso25.proy009.model.Arbol;
 import es.cic.curso25.proy009.model.Rama;
 import es.cic.curso25.proy009.repository.ArbolRepository;
+import es.cic.curso25.proy009.repository.RamaRepository;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -26,6 +27,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
@@ -42,28 +44,42 @@ public class ArbolControllerIntegrationTest {
     @Autowired
     private ArbolRepository arbolRepository;
 
+    @Autowired
+    private RamaRepository ramaRepository;
+
     List<Rama> ramas = new ArrayList<>();
-    Arbol arbol;
+    // Arbol arbol;
     String arbolJson;
     Arbol arbolCreado;
+    Rama rama;
+    Rama ramaCreada;
 
     @BeforeEach
     void preparacion() throws Exception {
         arbolRepository.deleteAll();
 
-        arbol = new Arbol();
-
+        Arbol arbol = new Arbol();
         arbol.setAltura(12.0);
         arbol.setCaducifolio(false);
 
-        arbolJson = objectMapper.writeValueAsString(arbol);
+        Rama rama = new Rama();
+        rama.setColorHojas("Rojo");
+
+        arbol.addRama(rama); // Esto asigna rama.setArbol(arbol) internamente
+
+        arbolCreado = arbolRepository.save(arbol);
+
+        arbolJson = objectMapper.writeValueAsString(arbolCreado);
 
         MvcResult resultado = mockMvc.perform(post("/api/arbol/guardar")
                 .contentType("application/json")
-                .content(arbolJson)).andReturn();
+                .content(arbolJson))
+                .andExpect(status().isOk())
+                .andReturn();
 
         arbolCreado = objectMapper.readValue(resultado.getResponse().getContentAsString(), Arbol.class);
 
+        ramaCreada = arbolCreado.getRamas().get(0); 
     }
 
     @Test
@@ -85,13 +101,7 @@ public class ArbolControllerIntegrationTest {
 
     @Test
     void testGetAllArboles() throws Exception {
-        Rama rama = new Rama();
-
-        rama.setArbol(arbol);
-        rama.setColorHojas("Rojo");
-        ramas.add(rama);
-        arbol.setRamas(ramas);
-        arbolRepository.save(arbol);
+        // arbolRepository.save(arbol);
 
         Arbol arbol2 = new Arbol();
         arbol2.setAltura(20.0);
@@ -103,10 +113,10 @@ public class ArbolControllerIntegrationTest {
                 .andReturn();
 
         String respuesta = result.getResponse().getContentAsString();
-        
+
         Arbol[] arbolesObtenidos = objectMapper.readValue(respuesta, Arbol[].class);
-      
-        assertTrue(arbolesObtenidos.length >=2);
+
+        assertTrue(arbolesObtenidos.length >= 2);
         // assertTrue(arbolesObtenidos[0].getAltura() == arbol.getAltura());
         // assertTrue(arbolesObtenidos[1].getAltura() == arbol2.getAltura());
 
@@ -114,52 +124,58 @@ public class ArbolControllerIntegrationTest {
 
     @Test
     void testGetArbolById() throws Exception {
-        arbol = arbolRepository.save(arbol);
+        // arbol = arbolRepository.save(arbol);
 
-        MvcResult result = mockMvc.perform(get("/api/arbol/" + arbol.getId()))
+        MvcResult result = mockMvc.perform(get("/api/arbol/" + arbolCreado.getId()))
                 .andExpect(status().isOk())
                 .andReturn();
 
         String respuesta = result.getResponse().getContentAsString();
         Arbol arbolObtenido = objectMapper.readValue(respuesta, Arbol.class);
 
-        assertEquals(arbol.getId(), arbolObtenido.getId());
-        assertEquals(arbol.getAltura(), arbolObtenido.getAltura());
+        assertEquals(arbolCreado.getId(), arbolObtenido.getId());
+        assertEquals(arbolCreado.getAltura(), arbolObtenido.getAltura());
     }
 
     @Test
-    void testGetRama(){
+    void testGetRama() throws Exception {
+        mockMvc.perform(get(String.format("/api/arbol/%d/%d", arbolCreado.getId(), ramaCreada.getId())))
+                .andExpect(status().isOk())
+                .andExpect(result->{
+                    String resultadoJSON = result.getResponse().getContentAsString();
+                    System.out.println("Respuesta: " + resultadoJSON);
+                    Rama ramaObtenida = objectMapper.readValue(resultadoJSON, Rama.class);
 
+                    assertEquals(ramaObtenida.getId(), ramaCreada.getId());
+                    assertEquals(ramaObtenida.getColorHojas(), ramaCreada.getColorHojas());
+                    assertEquals(ramaObtenida.getFormaHojas(), ramaCreada.getFormaHojas());
+                });
     }
 
     @Test
     void testUpdateArbol() throws Exception {
-        arbol.setAltura(25.0);
-        String arbolJson = objectMapper.writeValueAsString(arbol);
+        arbolCreado.setAltura(25.0);
+        String arbolJson = objectMapper.writeValueAsString(arbolCreado);
 
         mockMvc.perform(put("/api/arbol/" + arbolCreado.getId())
                 .contentType("application/json")
                 .content(arbolJson));
-                // .andExpect(status().isOk());
+        // .andExpect(status().isOk());
 
         Optional<Arbol> arbolActualizado = arbolRepository.findById(arbolCreado.getId());
         assertTrue(arbolActualizado.isPresent());
         assertEquals(25.0, arbolActualizado.get().getAltura());
     }
 
-
-
     @Test
     void testDeleteArbol() throws Exception {
-        arbol = arbolRepository.save(arbol);
+        // arbol = arbolRepository.save(arbol);
 
-        mockMvc.perform(delete("/api/arbol/" + arbol.getId()))
+        mockMvc.perform(delete("/api/arbol/" + arbolCreado.getId()))
                 .andExpect(status().isOk());
 
-        Optional<Arbol> arbolBorrado = arbolRepository.findById(arbol.getId());
+        Optional<Arbol> arbolBorrado = arbolRepository.findById(arbolCreado.getId());
         assertFalse(arbolBorrado.isPresent());
     }
-
-    
 
 }

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import es.cic.curso25.proy009.exceptiones.CreacionSecurityException;
 import jakarta.persistence.CascadeType;
@@ -29,7 +30,7 @@ public class Arbol {
     private double altura;
 
     @OneToMany(cascade = {CascadeType.ALL }, mappedBy = "arbol", orphanRemoval = true)
-    @JsonIgnore
+    @JsonManagedReference
     private List<Rama> ramas = new ArrayList<>();
 
     private boolean caducifolio;
