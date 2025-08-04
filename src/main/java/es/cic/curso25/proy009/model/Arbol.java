@@ -3,9 +3,11 @@ package es.cic.curso25.proy009.model;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import es.cic.curso25.proy009.exceptiones.CreacionSecurityException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -34,6 +36,9 @@ public class Arbol {
 
     //Método para agregar una relación bidireccionalmente en el momento de crear una rama en un arbol
     public void addRama(Rama rama) {
+        if (rama == null) {
+            throw new IllegalArgumentException("La rama no puede ser null");
+        }
         ramas.add(rama);
         rama.setArbol(this);
     }
