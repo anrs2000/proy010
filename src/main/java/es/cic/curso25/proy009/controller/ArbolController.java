@@ -32,7 +32,6 @@ public class ArbolController {
     public Arbol get(@PathVariable Long id) {
         LOGGER.info(String.format("Obteniendo el arbol con id con la ruta /api/arbol/%d", id, id));
         Arbol arbol = arbolService.get(id);
-
         return arbol;
 
     }
@@ -53,9 +52,7 @@ public class ArbolController {
     public Arbol create(@RequestBody Arbol arbol) {
     LOGGER.info("Creando un nuevo arbol con la ruta /api/arbol/guardar");
         arbolService.create(arbol);
-
         return arbol;
-
     }
 
     @PostMapping("/{id}/rama")

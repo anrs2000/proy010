@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpStatus;
 
 import es.cic.curso25.proy009.exceptiones.NotFoundException;
 import es.cic.curso25.proy009.model.Arbol;
@@ -84,6 +85,13 @@ public class ArbolServiceIntegrationTest {
 
         assertEquals(arbolCreado.getId(), arbolObtenido.getId());
         assertEquals(arbolCreado.getAltura(), arbolObtenido.getAltura());
+    }
+
+    @Test
+    void testGetArbolNoExistente() {
+        assertThrows(NotFoundException.class, () -> {
+            arbolService.get(234729374238L);
+        });
     }
 
     @Test

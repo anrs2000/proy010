@@ -2,6 +2,7 @@ package es.cic.curso25.proy009.controller;
 
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -26,6 +27,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -137,7 +139,6 @@ public class ArbolControllerIntegrationTest {
         Arbol[] arbolesObtenidos = objectMapper.readValue(respuesta, Arbol[].class);
 
         assertTrue(arbolesObtenidos.length >= 2);
-
     }
 
     @Test
@@ -151,6 +152,12 @@ public class ArbolControllerIntegrationTest {
 
         assertEquals(arbolCreado.getId(), arbolObtenido.getId());
         assertEquals(arbolCreado.getAltura(), arbolObtenido.getAltura());
+    }
+
+    @Test
+    void testGetArbolNoExistente() throws Exception{
+        mockMvc.perform(get("/api/arbol/" + 2635238797439288L))
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -182,6 +189,8 @@ public class ArbolControllerIntegrationTest {
         assertTrue(arbolActualizado.isPresent());
         assertEquals(25.0, arbolActualizado.get().getAltura());
     }
+
+    
 
     @Test
     void testUpdateRama() throws Exception {
