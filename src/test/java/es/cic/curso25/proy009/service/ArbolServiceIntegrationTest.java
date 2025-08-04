@@ -42,6 +42,7 @@ public class ArbolServiceIntegrationTest {
         rama.setColorHojas("verde");
         rama.setFormaHojas("pentágono");
         rama.setPodrida(false);
+        // rama.setVersion(1L);
 
         // arbol.addRama(rama);
 
@@ -50,7 +51,7 @@ public class ArbolServiceIntegrationTest {
         //Actualizamos el árbo, de forma que lo guardamos incluyendo la rama que le acabamos de agregar
         arbolCreado = arbolService.createRama(arbolCreado.getId(), rama);
 
-        ramaCreada = new Rama();
+        // ramaCreada = new Rama();
         ramaCreada = arbolCreado.getRamas().stream()
         .filter(r->rama.getColorHojas().equals(r.getColorHojas()) && rama.getFormaHojas().equals(r.getFormaHojas()) && rama.isPodrida() == (r.isPodrida()))
         .findFirst().get();
@@ -119,7 +120,18 @@ public class ArbolServiceIntegrationTest {
 
     @Test
     void testUpdateRama(){
+        rama.setColorHojas("Azul");
+        rama.setFormaHojas("Puntiagudas");
+        rama.setPodrida(true);
 
+        arbolService.updateRama(ramaCreada.getId(), arbolCreado.getId(), rama);
+
+
+        Rama ramaEncontrada = arbolService.getRama(ramaCreada.getId(), arbolCreado.getId());
+        
+        assertEquals(ramaEncontrada.getColorHojas(), rama.getColorHojas());
+        assertEquals(ramaEncontrada.getFormaHojas(), rama.getFormaHojas());
+        assertEquals(ramaEncontrada.isPodrida(), rama.isPodrida());
     }
 
     @Test

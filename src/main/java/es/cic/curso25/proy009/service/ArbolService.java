@@ -102,24 +102,19 @@ public class ArbolService {
         LOGGER.info(String.format("Actualizando la rama %d del árbol con id %d", idRama, idArbol));
         Arbol arbol = this.get(idArbol);
 
-        // Comprobamos si la rama existe en el árbol, con el método getRama, que lanza
-        // una NotFoundException en caso de no encontrarla
-        this.getRama(idArbol, idRama);
+        // Obtenemos la rama gestionada dentro del árbol (o lanzamos excepción si no
+        // existe)
+        Rama ramaExistente = this.getRama(idArbol, idRama);
 
-        // En caso de existir, la actualizamos
-        boolean encontrada = false;
-        Iterator<Rama> iterator = arbol.getRamas().iterator();
-        while (iterator.hasNext() && encontrada == false) {
-            Rama rama = iterator.next();
-            if (rama.getId().equals(idRama)) {
-                ramaActualizada.setId(idRama);
-                arbol.removeRama(rama);
-                arbol.addRama(ramaActualizada);
-                encontrada = true;
-            }
-        }
+        // Actualizamos solo los campos que queremos modificar
+        ramaExistente.setColorHojas(ramaActualizada.getColorHojas());
+        ramaExistente.setFormaHojas(ramaActualizada.getFormaHojas());
+        ramaExistente.setPodrida(ramaActualizada.isPodrida());
 
-        return ramaActualizada;
+        // Guardamos el árbol, cascada actualizará la rama
+        arbolRepository.save(arbol);
+
+        return ramaExistente;
     }
 
     public void delete(Long id) {
