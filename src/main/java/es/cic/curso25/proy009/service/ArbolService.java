@@ -92,7 +92,7 @@ public class ArbolService {
         return arbolRepository.save(nuevoArbol); //Actualizamos con las características del nuevo
     }
 
-    public Rama updateRama(Long idRama, Long idArbol, Rama nuevaRama) {
+    public Rama updateRama(Long idRama, Long idArbol, Rama ramaActualizada) {
         LOGGER.info(String.format("Actualizando la rama %d del árbol con id %d", idRama, idArbol));
         Arbol arbol = this.get(idArbol);
 
@@ -106,14 +106,14 @@ public class ArbolService {
         while (iterator.hasNext() && encontrada == false) {
             Rama rama = iterator.next();
             if (rama.getId().equals(idRama)) {
-                nuevaRama.setId(idRama);
+                ramaActualizada.setId(idRama);
                 arbol.removeRama(rama);
-                arbol.addRama(nuevaRama);
+                arbol.addRama(ramaActualizada);
                 encontrada = true;
             }
         }
 
-        return nuevaRama;
+        return ramaActualizada;
     }
 
     public void delete(Long id) {

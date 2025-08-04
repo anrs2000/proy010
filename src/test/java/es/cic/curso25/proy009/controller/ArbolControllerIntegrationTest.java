@@ -69,6 +69,8 @@ public class ArbolControllerIntegrationTest {
 
     }
 
+
+
     @Test
     void testGetAllArboles() throws Exception {
         arbolRepository.deleteAll();
@@ -124,6 +126,8 @@ public class ArbolControllerIntegrationTest {
         assertEquals(arbol.getAltura(), arbolObtenido.getAltura());
     }
 
+
+
     @Test
     void testUpdateArbol() throws Exception {
         arbolRepository.deleteAll();
@@ -146,6 +150,8 @@ public class ArbolControllerIntegrationTest {
         assertEquals(25.0, arbolActualizado.get().getAltura());
     }
 
+
+
     @Test
     void testDeleteArbol() throws Exception {
         arbolRepository.deleteAll();
@@ -161,5 +167,7 @@ public class ArbolControllerIntegrationTest {
         Optional<Arbol> arbolBorrado = arbolRepository.findById(arbol.getId());
         assertFalse(arbolBorrado.isPresent());
     }
+
+    
 
 }
