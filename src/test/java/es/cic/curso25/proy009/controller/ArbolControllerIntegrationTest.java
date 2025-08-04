@@ -79,7 +79,7 @@ public class ArbolControllerIntegrationTest {
 
         arbolCreado = objectMapper.readValue(resultado.getResponse().getContentAsString(), Arbol.class);
 
-        ramaCreada = arbolCreado.getRamas().get(0); 
+        ramaCreada = arbolCreado.getRamas().get(0);
     }
 
     @Test
@@ -100,9 +100,29 @@ public class ArbolControllerIntegrationTest {
     }
 
     @Test
-    void testGetAllArboles() throws Exception {
-        // arbolRepository.save(arbol);
+    void testCreateRama() throws Exception {
+        Rama nuevaRama = new Rama();
+        nuevaRama.setColorHojas("Verde");
+        nuevaRama.setFormaHojas("Lanzada");
+        String ramaJson = objectMapper.writeValueAsString(nuevaRama);
 
+        MvcResult resultado = mockMvc.perform(post("/api/arbol/" + arbolCreado.getId() + "/rama")
+                .contentType("application/json")
+                .content(ramaJson))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String respuesta = resultado.getResponse().getContentAsString();
+        Arbol arbolActualizado = objectMapper.readValue(respuesta, Arbol.class);
+
+        boolean existeRama = arbolActualizado.getRamas().stream()
+                .anyMatch(r -> "Verde".equals(r.getColorHojas()) && "Lanzada".equals(r.getFormaHojas()));
+
+        assertTrue(existeRama);
+    }
+
+    @Test
+    void testGetAllArboles() throws Exception {
         Arbol arbol2 = new Arbol();
         arbol2.setAltura(20.0);
         arbol2.setCaducifolio(false);
@@ -117,15 +137,11 @@ public class ArbolControllerIntegrationTest {
         Arbol[] arbolesObtenidos = objectMapper.readValue(respuesta, Arbol[].class);
 
         assertTrue(arbolesObtenidos.length >= 2);
-        // assertTrue(arbolesObtenidos[0].getAltura() == arbol.getAltura());
-        // assertTrue(arbolesObtenidos[1].getAltura() == arbol2.getAltura());
 
     }
 
     @Test
     void testGetArbolById() throws Exception {
-        // arbol = arbolRepository.save(arbol);
-
         MvcResult result = mockMvc.perform(get("/api/arbol/" + arbolCreado.getId()))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -141,7 +157,7 @@ public class ArbolControllerIntegrationTest {
     void testGetRama() throws Exception {
         mockMvc.perform(get(String.format("/api/arbol/%d/%d", arbolCreado.getId(), ramaCreada.getId())))
                 .andExpect(status().isOk())
-                .andExpect(result->{
+                .andExpect(result -> {
                     String resultadoJSON = result.getResponse().getContentAsString();
                     System.out.println("Respuesta: " + resultadoJSON);
                     Rama ramaObtenida = objectMapper.readValue(resultadoJSON, Rama.class);
@@ -168,6 +184,30 @@ public class ArbolControllerIntegrationTest {
     }
 
     @Test
+    void testUpdateRama() throws Exception {
+        // Modificamos atributos de la rama existente
+        ramaCreada.setColorHojas("Morado");
+        ramaCreada.setFormaHojas("Estrella");
+        ramaCreada.setPodrida(true);
+
+        String ramaJson = objectMapper.writeValueAsString(ramaCreada);
+
+        MvcResult resultado = mockMvc
+                .perform(put(String.format("/api/arbol/%d/%d", arbolCreado.getId(), ramaCreada.getId()))
+                        .contentType("application/json")
+                        .content(ramaJson))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String respuesta = resultado.getResponse().getContentAsString();
+        Rama ramaActualizada = objectMapper.readValue(respuesta, Rama.class);
+
+        assertEquals("Morado", ramaActualizada.getColorHojas());
+        assertEquals("Estrella", ramaActualizada.getFormaHojas());
+        assertTrue(ramaActualizada.isPodrida());
+    }
+
+    @Test
     void testDeleteArbol() throws Exception {
         // arbol = arbolRepository.save(arbol);
 
@@ -176,6 +216,22 @@ public class ArbolControllerIntegrationTest {
 
         Optional<Arbol> arbolBorrado = arbolRepository.findById(arbolCreado.getId());
         assertFalse(arbolBorrado.isPresent());
+    }
+
+    @Test
+    void testDeleteRama() throws Exception {
+        MvcResult resultado = mockMvc
+                .perform(delete(String.format("/api/arbol/%d/%d", arbolCreado.getId(), ramaCreada.getId())))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String respuesta = resultado.getResponse().getContentAsString();
+        Arbol arbolActualizado = objectMapper.readValue(respuesta, Arbol.class);
+
+        boolean existeRama = arbolActualizado.getRamas().stream()
+                .anyMatch(r -> r.getId().equals(ramaCreada.getId()));
+
+        assertFalse(existeRama);
     }
 
 }

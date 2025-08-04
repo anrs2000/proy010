@@ -61,7 +61,7 @@ public class ArbolController {
     @PostMapping("/{id}/rama")
     public Arbol createRama(@PathVariable Long id, @RequestBody Rama rama) {
             LOGGER.info(String.format("Creando una nueva rama en el arbol %d con la ruta /api/arbol/id/rama", id));
-        return createRama(id, rama);
+        return arbolService.createRama(id, rama);
     }
 
     @PutMapping("/{id}")
