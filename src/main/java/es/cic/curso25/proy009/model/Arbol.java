@@ -28,7 +28,7 @@ public class Arbol {
 
     private double altura;
 
-    @OneToMany(cascade = {CascadeType.ALL }, mappedBy = "arbol")
+    @OneToMany(cascade = {CascadeType.ALL }, mappedBy = "arbol", orphanRemoval = true)
     @JsonIgnore
     private List<Rama> ramas = new ArrayList<>();
 

@@ -138,11 +138,16 @@ public class ArbolServiceIntegrationTest {
     void testDelete() {
         Long idArbol = arbolCreado.getId();
         arbolService.delete(idArbol);
-        assertThrows(NotFoundException.class, ()->arbolService.get(idArbol));
+        assertThrows(NotFoundException.class, () -> arbolService.get(idArbol));
     }
 
     @Test
-    void testDeleteRama(){
+    void testDeleteRama() {
+        arbolService.deleteRama(ramaCreada.getId(), arbolCreado.getId());
 
+        // La rama ya no debe existir
+        assertThrows(NotFoundException.class, () -> {
+            arbolService.getRama(arbolCreado.getId(), ramaCreada.getId());
+        });
     }
 }
