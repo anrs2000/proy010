@@ -19,11 +19,17 @@ import es.cic.curso25.proy009.repository.ArbolRepository;
 @Transactional
 public class ArbolService {
 
+    // Logger para registrar información y errores
     private static final Logger LOGGER = LoggerFactory.getLogger(ArbolService.class);
 
+    // Inyección del repositorio de árboles
     @Autowired
     private ArbolRepository arbolRepository;
 
+    /**
+     * Obtiene un árbol por su id.
+     * Lanza NotFoundException si no existe.
+     */
     @Transactional(readOnly = true)
     public Arbol get(Long id) {
         LOGGER.info(String.format("Obteniendo el árbol con id %d", id));
@@ -35,6 +41,9 @@ public class ArbolService {
         return arbol.get();
     }
 
+    /**
+     * Obtiene todos los árboles de la base de datos.
+     */
     @Transactional(readOnly = true)
     public List<Arbol> getAll() {
         LOGGER.info("Obteniendo todos los árboles de la BD");
@@ -43,6 +52,10 @@ public class ArbolService {
         return arboles;
     }
 
+    /**
+     * Obtiene una rama específica de un árbol por sus ids.
+     * Lanza NotFoundException si no existe.
+     */
     public Rama getRama(Long idArbol, Long idRama) {
         LOGGER.info(String.format("Obteniendo la rama %d del arbol con id %d", idRama, idArbol));
         Arbol arbol = this.get(idArbol);
@@ -67,11 +80,18 @@ public class ArbolService {
         return ramaEncontrada.get();
     }
 
+    /**
+     * Crea un nuevo árbol en la base de datos.
+     */
     public Arbol create(Arbol arbol) {
         LOGGER.info("Creando un nuevo árbol en la BD");
         return arbolRepository.save(arbol);
     }
 
+    /**
+     * Añade una nueva rama a un árbol existente.
+     * Devuelve el árbol actualizado.
+     */
     public Arbol createRama(Long idArbol, Rama rama) {
         LOGGER.info(String.format("Creando una nueva rama en el arol con id %d", idArbol));
         // Si no encuentra el árbol, el método get lanzará la excepción
@@ -88,10 +108,13 @@ public class ArbolService {
         return arbolGuardado;
     }
 
+    /**
+     * Actualiza los datos de un árbol existente.
+     * Devuelve el árbol actualizado.
+     */
     public Arbol update(Long id, Arbol nuevoArbol) {
         LOGGER.info(String.format("Actualizando el árbol con id %d", id));
-        // Comprobamos que el arbol existiera previamente en la BD (si no, lanzará una
-        // excepción)
+        // Comprobamos que el arbol existiera previamente en la BD (si no, lanzará una excepción)
         Arbol arbolExistente = this.get(id);
 
         // Si existe, actualizamos las características:
@@ -102,12 +125,15 @@ public class ArbolService {
         return arbolRepository.save(arbolExistente);
     }
 
+    /**
+     * Actualiza los datos de una rama específica de un árbol.
+     * Devuelve la rama actualizada.
+     */
     public Rama updateRama(Long idRama, Long idArbol, Rama ramaActualizada) {
         LOGGER.info(String.format("Actualizando la rama %d del árbol con id %d", idRama, idArbol));
         Arbol arbol = this.get(idArbol);
 
-        // Obtenemos la rama gestionada dentro del árbol (o lanzamos excepción si no
-        // existe)
+        // Obtenemos la rama gestionada dentro del árbol (o lanzamos excepción si no existe)
         Rama ramaExistente = this.getRama(idArbol, idRama);
 
         // Actualizamos solo los campos que queremos modificar
@@ -121,17 +147,23 @@ public class ArbolService {
         return ramaExistente;
     }
 
+    /**
+     * Elimina un árbol por su id.
+     */
     public void delete(Long id) {
         LOGGER.info(String.format("Eliminando el árbol con id %d", id));
         arbolRepository.deleteById(id);
     }
 
+    /**
+     * Elimina una rama específica de un árbol.
+     * Devuelve el árbol actualizado.
+     */
     public Arbol deleteRama(Long idRama, Long idArbol) {
         LOGGER.info(String.format("Eliminando la rama %d del árbol con id %d", idRama, idArbol));
         Arbol arbol = this.get(idArbol);
 
-        // Comprobamos si la rama existe en el árbol, con el método getRama, que lanza
-        // una NotFoundException en caso de no encontrarla
+        // Comprobamos si la rama existe en el árbol, con el método getRama, que lanza una NotFoundException en caso de no encontrarla
         this.getRama(idArbol, idRama);
 
         // En caso de existir, la borramos

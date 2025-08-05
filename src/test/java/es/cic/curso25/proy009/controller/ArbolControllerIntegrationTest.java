@@ -2,7 +2,6 @@ package es.cic.curso25.proy009.controller;
 
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -46,11 +45,8 @@ public class ArbolControllerIntegrationTest {
     @Autowired
     private ArbolRepository arbolRepository;
 
-    @Autowired
-    private RamaRepository ramaRepository;
-
     List<Rama> ramas = new ArrayList<>();
-    // Arbol arbol;
+    Arbol arbol;
     String arbolJson;
     Arbol arbolCreado;
     Rama rama;
@@ -60,7 +56,7 @@ public class ArbolControllerIntegrationTest {
     void preparacion() throws Exception {
         arbolRepository.deleteAll();
 
-        Arbol arbol = new Arbol();
+        arbol = new Arbol();
         arbol.setAltura(12.0);
         arbol.setCaducifolio(false);
 
@@ -190,7 +186,12 @@ public class ArbolControllerIntegrationTest {
         assertEquals(25.0, arbolActualizado.get().getAltura());
     }
 
-    
+    @Test
+    void testUpdateArbolSinId() throws Exception{
+        mockMvc.perform(put("/api/arbol/" + arbolCreado.getId())
+                .contentType("application/json")
+                .content(arbolJson));
+    }
 
     @Test
     void testUpdateRama() throws Exception {
